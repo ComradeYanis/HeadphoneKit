@@ -2,7 +2,7 @@
 
 HeadphoneKit is a native macOS menu-bar app for independently selecting headphones and a microphone for calls. Stereo Protection keeps a compatible separate microphone as the macOS default. The Sony WH-1000XM6 adapter adds ANC, ambient sound, and battery controls over Bluetooth Classic.
 
-**Status:** Source alpha. A real macOS compile, app launch, and XM6 hardware verification are pending. See [implementation status](PROJECT_STATUS.md) and the [validation checklist](docs/testing/macos-validation.md).
+**Status:** Source alpha. The app builds and packages on macOS CI. App launch and XM6 hardware verification are pending. See [implementation status](PROJECT_STATUS.md) and the [validation checklist](docs/testing/macos-validation.md).
 
 ## Install with Homebrew
 
@@ -10,7 +10,7 @@ The source alpha builds locally with Xcode 16 or later on macOS 15 or later. Sel
 
 ```sh
 brew tap ComradeYanis/headphonekit https://github.com/ComradeYanis/HeadphoneKit.git
-brew install --HEAD ComradeYanis/headphonekit/headphonekit
+brew install ComradeYanis/headphonekit/headphonekit
 headphonekit
 ```
 

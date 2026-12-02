@@ -39,15 +39,19 @@ jobs:
           if-no-files-found: error
 
   homebrew:
-    name: Homebrew source install
+    name: Homebrew source install (${{ matrix.os }})
     if: github.repository == 'ComradeYanis/HeadphoneKit' && github.ref == 'refs/heads/main' && !github.event.repository.private
-    runs-on: macos-15
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - name: Install and verify the formula
         run: |
           brew tap ComradeYanis/headphonekit https://github.com/ComradeYanis/HeadphoneKit.git
-          brew install --HEAD ComradeYanis/headphonekit/headphonekit
-          brew test --HEAD ComradeYanis/headphonekit/headphonekit
+          brew install ComradeYanis/headphonekit/headphonekit
+          brew test ComradeYanis/headphonekit/headphonekit
