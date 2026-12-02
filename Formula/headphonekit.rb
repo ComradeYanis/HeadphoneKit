@@ -1,9 +1,9 @@
 class Headphonekit < Formula
   desc "Menu-bar audio routing and Sony WH-1000XM6 controls"
   homepage "https://github.com/ComradeYanis/HeadphoneKit"
-  url "https://github.com/ComradeYanis/HeadphoneKit/archive/5b04e1e7c3c2ed41bf751ce5733b9fcafa1d520c.tar.gz"
-  version "0.1.1"
-  sha256 "a880261d36e98d33922be520c8b167c2e3a297e00d6981e3c46d536919b385fb"
+  url "https://github.com/ComradeYanis/HeadphoneKit/archive/0de8e8e42a0f3ea787cfa12e90fa04dbd9becd3f.tar.gz"
+  version "0.1.2"
+  sha256 "5e0186ecb85cce6dfc9dace40d17227b5320bd6088010c83bd2d403d97c99b02"
   head "https://github.com/ComradeYanis/HeadphoneKit.git", branch: "main"
 
   depends_on xcode: ["16.0", :build]
