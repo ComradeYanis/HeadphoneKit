@@ -98,7 +98,7 @@ final class SonyRFCOMM: NSObject {
             let uuid = withUnsafeBytes(of: &bytes) { raw in
                 IOBluetoothSDPUUID(bytes: raw.baseAddress, length: raw.count)
             }
-            guard let uuid, let record = device.getServiceRecord(for: uuid) else { continue }
+            guard let record = device.getServiceRecord(for: uuid) else { continue }
 
             var channelID: BluetoothRFCOMMChannelID = 0
             if record.getRFCOMMChannelID(&channelID) == kIOReturnSuccess, channelID > 0 {
