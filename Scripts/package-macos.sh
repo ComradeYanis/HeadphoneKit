@@ -69,7 +69,7 @@ install -m 644 "$plist" "$bundle/Contents/Info.plist"
 install -m 644 "$project_root/docs/research/licenses/xm6-control-MIT.txt" \
     "$project_root/docs/research/licenses/sonybridge-MIT.txt" "$bundle/Contents/Resources/"
 /usr/bin/plutil -lint "$bundle/Contents/Info.plist"
-xcrun lipo -verify_arch "$architecture" "$bundle/Contents/MacOS/$app_name"
+xcrun lipo "$bundle/Contents/MacOS/$app_name" -verify_arch "$architecture"
 
 if [[ "$identity" == "-" ]]; then
     /usr/bin/codesign --force --sign - "$bundle"

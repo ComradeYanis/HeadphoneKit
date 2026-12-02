@@ -26,7 +26,7 @@ struct HeadphoneSettings: View {
                 Section("Startup") {
                     Toggle("Launch at login", isOn: Binding(
                         get: { loginStatus == .enabled || loginStatus == .requiresApproval },
-                        set: setLaunchAtLogin
+                        set: { enabled in setLaunchAtLogin(enabled) }
                     ))
                     if loginStatus == .requiresApproval {
                         Button("Open Login Items", action: SMAppService.openSystemSettingsLoginItems)
