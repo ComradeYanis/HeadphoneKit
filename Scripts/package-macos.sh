@@ -24,6 +24,27 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
     exit 1
 fi
 
+# Homebrew can find an installed Xcode even when xcrun still selects the standalone tools.
+xcodebuild_path="$(/usr/bin/xcrun --find xcodebuild 2>/dev/null || true)"
+if [[ "$xcodebuild_path" != */Contents/Developer/usr/bin/xcodebuild ]]; then
+    standard_xcode="/Applications/Xcode.app/Contents/Developer"
+    if [[ ! -x "$standard_xcode/usr/bin/xcodebuild" ]]; then
+        printf 'Select the full Xcode app in Xcode → Settings → Locations → Command Line Tools, or set DEVELOPER_DIR to its Contents/Developer directory.\n' >&2
+        exit 1
+    fi
+    export DEVELOPER_DIR="$standard_xcode"
+fi
+
+swift_path="$(/usr/bin/xcrun --find swift 2>/dev/null || true)"
+if [[ -z "$swift_path" || "$swift_path" == /Library/Developer/CommandLineTools/* ]]; then
+    printf 'Could not find Swift in the selected Xcode toolchain. Open Xcode to finish its setup and try again.\n' >&2
+    exit 1
+fi
+if [[ "${SDKROOT:-}" == /Library/Developer/CommandLineTools/* ]]; then
+    unset SDKROOT
+fi
+printf 'Building with Swift at %s\n' "$swift_path"
+
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 output_dir="${1:-$project_root/dist}"
 app_name="HeadphoneKit"
@@ -55,7 +76,7 @@ if [[ -d "$archive" ]]; then
     exit 2
 fi
 
-swift_build=(xcrun swift build --package-path "$project_root" -c release)
+swift_build=(/usr/bin/xcrun swift build --package-path "$project_root" -c release)
 if [[ "${HEADPHONEKIT_SWIFTPM_UNDER_HOMEBREW:-}" == "1" ]]; then
     # Homebrew already sandboxes formula builds. macOS rejects a nested SwiftPM sandbox.
     swift_build+=(--disable-sandbox)
@@ -69,7 +90,7 @@ install -m 644 "$plist" "$bundle/Contents/Info.plist"
 install -m 644 "$project_root/docs/research/licenses/xm6-control-MIT.txt" \
     "$project_root/docs/research/licenses/sonybridge-MIT.txt" "$bundle/Contents/Resources/"
 /usr/bin/plutil -lint "$bundle/Contents/Info.plist"
-xcrun lipo "$bundle/Contents/MacOS/$app_name" -verify_arch "$architecture"
+/usr/bin/xcrun lipo "$bundle/Contents/MacOS/$app_name" -verify_arch "$architecture"
 
 if [[ "$identity" == "-" ]]; then
     /usr/bin/codesign --force --sign - "$bundle"

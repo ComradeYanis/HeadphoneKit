@@ -6,7 +6,7 @@ HeadphoneKit is a native macOS menu-bar app for independently selecting headphon
 
 ## Install with Homebrew
 
-The source alpha builds locally with Xcode 16 or later on macOS 15 or later. Select the full Xcode installation as the active developer directory first.
+The source alpha builds locally with Xcode 16 or later on macOS 15 or later. Open Xcode once to finish setup. If Command Line Tools are selected, the build uses Xcode from /Applications/Xcode.app. For a custom location, select that Xcode in Xcode → Settings → Locations or set `DEVELOPER_DIR` for the install command.
 
 ```sh
 brew tap ComradeYanis/headphonekit https://github.com/ComradeYanis/HeadphoneKit.git
