@@ -22,8 +22,10 @@ struct HeadphoneMenu: View {
                 }
             }
 
-            sonyControls
-            Divider()
+            if showsSonyControls {
+                sonyControls
+                Divider()
+            }
             routingControls
 
             if let message = audio.routingError ?? audio.observerError {
@@ -42,6 +44,17 @@ struct HeadphoneMenu: View {
         }
         .padding(16)
         .frame(width: 365)
+        .onChange(of: sony.status) { _, _ in ambientDraft = nil }
+        .onChange(of: sony.noise?.mode) { _, _ in ambientDraft = nil }
+    }
+
+    private var showsSonyControls: Bool {
+        switch sony.status {
+        case .idle, .searching, .disconnected:
+            return false
+        case .connecting, .connected, .unavailable:
+            return true
+        }
     }
 
     private var sonyControls: some View {
@@ -60,10 +73,8 @@ struct HeadphoneMenu: View {
             }
 
             switch sony.status {
-            case .idle, .searching:
-                Text("Checking Bluetooth headphones…").foregroundStyle(.secondary)
-            case .disconnected:
-                Text("No supported Bluetooth headphones connected").foregroundStyle(.secondary)
+            case .idle, .searching, .disconnected:
+                EmptyView()
             case .connecting:
                 Text("Connecting to headphone controls…").foregroundStyle(.secondary)
             case .connected:
@@ -108,8 +119,6 @@ struct HeadphoneMenu: View {
             }
         }
         .font(.callout)
-        .onChange(of: sony.status) { _, _ in ambientDraft = nil }
-        .onChange(of: sony.noise?.mode) { _, _ in ambientDraft = nil }
     }
 
     private var routingControls: some View {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Hide the Sony controls section when no Bluetooth XM6 is connected. System audio routing stays available for SteelSeries, USB and other macOS audio devices.
+
 ## 0.1.2
 
 - Use the full Xcode toolchain for packaging when macOS has the standalone Command Line Tools selected.
