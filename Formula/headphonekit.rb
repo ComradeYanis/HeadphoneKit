@@ -9,6 +9,7 @@ class Headphonekit < Formula
   def install
     ENV.delete "HEADPHONEKIT_SIGN_IDENTITY"
     ENV.delete "HEADPHONEKIT_NOTARY_PROFILE"
+    ENV["HEADPHONEKIT_SWIFTPM_UNDER_HOMEBREW"] = "1"
 
     output = buildpath/"brew-package"
     system "bash", "Scripts/package-macos.sh", output

@@ -55,8 +55,13 @@ if [[ -d "$archive" ]]; then
     exit 2
 fi
 
-xcrun swift build --package-path "$project_root" -c release --product "$app_name"
-bin_dir="$(xcrun swift build --package-path "$project_root" -c release --show-bin-path)"
+swift_build=(xcrun swift build --package-path "$project_root" -c release)
+if [[ "${HEADPHONEKIT_SWIFTPM_UNDER_HOMEBREW:-}" == "1" ]]; then
+    # Homebrew already sandboxes formula builds. macOS rejects a nested SwiftPM sandbox.
+    swift_build+=(--disable-sandbox)
+fi
+"${swift_build[@]}" --product "$app_name"
+bin_dir="$("${swift_build[@]}" --show-bin-path)"
 
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 install -m 755 "$bin_dir/$app_name" "$bundle/Contents/MacOS/$app_name"
