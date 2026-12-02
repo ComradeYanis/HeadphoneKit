@@ -46,20 +46,24 @@ struct HeadphoneMenu: View {
 
     private var sonyControls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Sony WH-1000XM6").font(.headline)
-                Spacer()
-                if let battery = sony.battery {
-                    Label("\(battery.percent)%", systemImage: battery.charging ? "battery.100percent.bolt" : "battery.75percent")
-                        .monospacedDigit()
-                        .accessibilityLabel(battery.charging ? "Battery, charging" : "Battery")
-                        .accessibilityValue("\(battery.percent) percent")
+            if sony.status == .connecting || sony.status == .connected {
+                HStack {
+                    Text("Sony WH-1000XM6").font(.headline)
+                    Spacer()
+                    if let battery = sony.battery {
+                        Label("\(battery.percent)%", systemImage: battery.charging ? "battery.100percent.bolt" : "battery.75percent")
+                            .monospacedDigit()
+                            .accessibilityLabel(battery.charging ? "Battery, charging" : "Battery")
+                            .accessibilityValue("\(battery.percent) percent")
+                    }
                 }
             }
 
             switch sony.status {
             case .idle, .searching:
-                Text("Waiting for connected headphones").foregroundStyle(.secondary)
+                Text("Checking Bluetooth headphones…").foregroundStyle(.secondary)
+            case .disconnected:
+                Text("No supported Bluetooth headphones connected").foregroundStyle(.secondary)
             case .connecting:
                 Text("Connecting to headphone controls…").foregroundStyle(.secondary)
             case .connected:

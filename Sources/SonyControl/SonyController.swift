@@ -6,6 +6,7 @@ import Observation
 public enum SonyConnectionStatus: Equatable, Sendable {
     case idle
     case searching
+    case disconnected
     case connecting
     case connected
     case unavailable(String)
@@ -146,7 +147,7 @@ public final class SonyController {
         }
 
         guard let device = SonyRFCOMM.connectedHeadphones() else {
-            status = .unavailable("Pair and connect a WH-1000XM6 in macOS Bluetooth settings.")
+            status = .disconnected
             return
         }
 
@@ -311,6 +312,10 @@ public final class SonyController {
 
     private func fail(_ message: String) {
         resetSession()
+        guard SonyRFCOMM.connectedHeadphones() != nil else {
+            status = .disconnected
+            return
+        }
         status = .unavailable(message)
         guard started, !sleeping, retries > 0 else { return }
         let delay = retries == 2 ? 1 : 3
