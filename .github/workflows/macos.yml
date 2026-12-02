@@ -1,0 +1,53 @@
+name: macOS Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: macOS (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, xcode-27]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record toolchain
+        run: |
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcrun swift --version
+      - name: Build and test
+        run: xcrun swift test
+      - name: Package development app
+        run: Scripts/package-macos.sh dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: HeadphoneKit-${{ matrix.os }}-development
+          path: dist/HeadphoneKit-*.zip
+          if-no-files-found: error
+
+  homebrew:
+    name: Homebrew source install
+    if: github.repository == 'ComradeYanis/HeadphoneKit' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Install and verify the formula
+        run: |
+          brew tap ComradeYanis/headphonekit https://github.com/ComradeYanis/HeadphoneKit.git
+          brew install --HEAD ComradeYanis/headphonekit/headphonekit
+          brew test --HEAD ComradeYanis/headphonekit/headphonekit
